@@ -96,7 +96,7 @@ public class MainFrame extends JFrame {
         JPanel header = new JPanel(new BorderLayout(12, 8));
         header.setOpaque(false);
 
-        JLabel lblTitulo = new JLabel(nomeUsuario);
+        JLabel lblTitulo = new JLabel("Olá, Bem-vindo, " + nomeUsuario);
         lblTitulo.setFont(lblTitulo.getFont().deriveFont(Font.BOLD, 24f));
         lblTitulo.setForeground(new Color(0x11, 0x13, 0x18));
 

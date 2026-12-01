@@ -256,15 +256,16 @@ function showToast(msg) {
 
 function updateTopChrome() {
   const nome = String(state.config.nomeUsuario || '').trim();
+  const saudacao = nome ? `Olá, Bem-vindo, ${nome}` : 'Dashboard';
   const titles = {
-    dashboard: nome || 'Dashboard',
+    dashboard: saudacao,
     analytics: 'Balanço & Relatórios',
     transactions: 'Transações',
     settings: 'Dados & Ajustes',
   };
-  els.pageTitle.textContent = titles[state.view] || nome || 'Dashboard';
+  els.pageTitle.textContent = titles[state.view] || saudacao;
   els.brandNameLabel.textContent = nome;
-  document.title = nome || 'Controle Financeiro';
+  document.title = nome ? `Olá, Bem-vindo, ${nome}` : 'Controle Financeiro';
 
   if (state.serverOnline) {
     els.serverSyncBadge.textContent = 'Sincronizado';
