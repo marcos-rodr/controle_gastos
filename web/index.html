@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marcos André</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra lateral fina -->
+    <aside class="sidebar" aria-label="Navegação principal">
+      <button class="brand-btn" id="brandHomeBtn" title="Marcos André">
+        <span class="atom-logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="40" height="40">
+            <ellipse cx="24" cy="24" rx="20" ry="7.5" transform="rotate(-24 24 24)" fill="none" stroke="#9EA4F8" stroke-width="1.6"/>
+            <ellipse cx="24" cy="24" rx="19" ry="6.8" transform="rotate(14 24 24)" fill="none" stroke="#7AE8CE" stroke-width="1.5"/>
+            <circle cx="24" cy="24" r="10.5" fill="#111318"/>
+          </svg>
+        </span>
+        <span class="brand-name">Marcos André</span>
+      </button>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item is-active" data-view="dashboard" title="Dashboard">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/>
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/>
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/>
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>
+          </svg>
+        </button>
+
+        <button class="nav-item" data-view="analytics" title="Balanço & Relatórios">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 20h16"/>
+            <path d="M6 20V10"/>
+            <path d="M12 20V5"/>
+            <path d="M18 20v-7"/>
+          </svg>
+        </button>
+
+        <button class="nav-item" data-view="transactions" title="Transações">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="3"/>
+            <path d="M3 10h18"/>
+            <path d="M7 15h4"/>
+          </svg>
+        </button>
+
+        <button class="nav-item" data-view="settings" title="Dados & Ajustes">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/>
+          </svg>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-add-fab" id="sidebarQuickAdd" title="Nova Transação">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Área principal -->
+    <div class="workspace">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <span class="mode-badge" id="serverSyncBadge">Local</span>
+        </div>
+
+        <div class="topbar-right">
+          <label class="search-box" aria-label="Buscar movimentações">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#111318" stroke-width="1.9" stroke-linecap="round">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="m20 20-3.5-3.5"/>
+            </svg>
+            <input type="search" id="globalSearchInput" placeholder="Buscar movimentações..." />
+          </label>
+
+          <button class="icon-btn" id="btnOpenDataView" title="Dados & Ajustes">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              <path d="M8 9h8M8 13h5"/>
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="btnPendingBell" title="Despesas pendentes">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="bell-badge is-hidden" id="pendingCountBadge">0</span>
+          </button>
+
+          <button class="avatar-btn" id="btnProfileSettings" title="Configurações">
+            <span class="avatar-ring">
+              <span class="avatar-initials" id="avatarInitials">MA</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Conteúdo dinâmico das telas -->
+      <main class="main-content" id="mainContent"></main>
+    </div>
+  </div>
+
+  <!-- Modal: Nova / Editar Transação -->
+  <div class="modal-backdrop is-hidden" id="txModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="txModalTitle">Nova Transação</h2>
+        </div>
+        <button class="modal-close" id="txModalClose" aria-label="Fechar">&times;</button>
+      </div>
+
+      <form id="txForm" class="modal-form">
+        <input type="hidden" id="txIdInput" />
+
+        <div class="segmented-control" role="radiogroup" aria-label="Tipo da transação">
+          <button type="button" class="seg-btn is-active" data-tipo="receita" id="segReceita">
+            + Receita
+          </button>
+          <button type="button" class="seg-btn" data-tipo="despesa" id="segDespesa">
+            - Despesa
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>Descrição</span>
+            <input type="text" id="txDescricao" required placeholder="Ex.: Supermercado, Salário mensal..." />
+          </label>
+
+          <label class="field">
+            <span>Valor (R$)</span>
+            <input type="number" id="txValor" required min="0.01" step="0.01" placeholder="0,00" />
+          </label>
+
+          <label class="field">
+            <span>Data</span>
+            <input type="date" id="txData" required />
+          </label>
+
+          <label class="field">
+            <span>Categoria</span>
+            <select id="txCategoria" required></select>
+          </label>
+
+          <label class="field" id="fieldFormaPagamento">
+            <span>Forma de Pagamento</span>
+            <select id="txFormaPagamento"></select>
+          </label>
+        </div>
+
+        <label class="checkbox-row" id="fieldPagoRow">
+          <input type="checkbox" id="txPago" checked />
+          <span>Despesa já paga</span>
+        </label>
+
+        <div class="modal-error is-hidden" id="txFormError"></div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="txCancelBtn">Cancelar</button>
+          <button type="submit" class="btn-lavender-solid" id="txSubmitBtn">Adicionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Configurações -->
+  <div class="modal-backdrop is-hidden" id="settingsModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="settingsModalTitle">Configurações</h2>
+        </div>
+        <button class="modal-close" id="settingsModalClose" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="settingsForm" class="modal-form">
+        <div class="form-grid">
+          <label class="field span-2">
+            <span>Nome</span>
+            <input type="text" id="cfgNome" required />
+          </label>
+          <label class="field">
+            <span>Meta Mensal (R$)</span>
+            <input type="number" id="cfgLimiteMensal" required min="1" step="0.01" />
+          </label>
+          <label class="field">
+            <span>Limite de Cartão (R$)</span>
+            <input type="number" id="cfgLimiteCard" required min="1" step="0.01" />
+          </label>
+          <label class="field span-2">
+            <span>Cálculo do Balanço</span>
+            <select id="cfgModoCalculo">
+              <option value="previsto">Orçamento Previsto (todas as despesas)</option>
+              <option value="efetivado">Fluxo Efetivado (somente despesas pagas)</option>
+            </select>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" id="settingsCancelBtn">Cancelar</button>
+          <button type="submit" class="btn-lavender-solid">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
