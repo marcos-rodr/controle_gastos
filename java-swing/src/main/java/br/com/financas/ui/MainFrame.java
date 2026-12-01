@@ -37,6 +37,7 @@ public class MainFrame extends JFrame {
     private final Carteira carteira = new Carteira();
     private final RepositorioArquivo repositorio = new RepositorioArquivo(Path.of("carteira.csv"));
     private final TransacaoTableModel tableModel = new TransacaoTableModel();
+    private final String nomeUsuario;
 
     private final JLabel lblSaldoTotal = new JLabel("R$ 0,00");
     private final JLabel lblBalancoMes = new JLabel("Balanço do mês: R$ 0,00");
@@ -53,8 +54,9 @@ public class MainFrame extends JFrame {
     private final JSpinner spAno = new JSpinner(new SpinnerNumberModel(LocalDate.now().getYear(), 2000, 2100, 1));
     private final JTable tabela = new JTable(tableModel);
 
-    public MainFrame() {
-        super("Marcos André");
+    public MainFrame(String nomeUsuario) {
+        super(nomeUsuario);
+        this.nomeUsuario = nomeUsuario;
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(960, 640));
         setSize(1020, 680);
@@ -94,7 +96,7 @@ public class MainFrame extends JFrame {
         JPanel header = new JPanel(new BorderLayout(12, 8));
         header.setOpaque(false);
 
-        JLabel lblTitulo = new JLabel("Marcos André");
+        JLabel lblTitulo = new JLabel(nomeUsuario);
         lblTitulo.setFont(lblTitulo.getFont().deriveFont(Font.BOLD, 24f));
         lblTitulo.setForeground(new Color(0x11, 0x13, 0x18));
 

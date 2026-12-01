@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marcos André</title>
+  <title>Controle Financeiro</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="app-shell">
     <!-- Barra lateral fina -->
     <aside class="sidebar" aria-label="Navegação principal">
-      <button class="brand-btn" id="brandHomeBtn" title="Marcos André">
+      <button class="brand-btn" id="brandHomeBtn" title="Início">
         <span class="atom-logo" aria-hidden="true">
           <svg viewBox="0 0 48 48" width="40" height="40">
             <ellipse cx="24" cy="24" rx="20" ry="7.5" transform="rotate(-24 24 24)" fill="none" stroke="#9EA4F8" stroke-width="1.6"/>
@@ -18,7 +18,7 @@
             <circle cx="24" cy="24" r="10.5" fill="#111318"/>
           </svg>
         </span>
-        <span class="brand-name">Marcos André</span>
+        <span class="brand-name" id="brandNameLabel"></span>
       </button>
 
       <nav class="sidebar-nav">
@@ -209,6 +209,27 @@
         <div class="modal-actions">
           <button type="button" class="btn-ghost" id="settingsCancelBtn">Cancelar</button>
           <button type="submit" class="btn-lavender-solid">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Primeiro acesso (Registrar Nome do Usuário) -->
+  <div class="modal-backdrop is-hidden" id="onboardingModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="onboardingModalTitle">
+    <div class="modal-card" style="width:min(400px, 100%);">
+      <div class="modal-header">
+        <div>
+          <h2 id="onboardingModalTitle">Bem-vindo</h2>
+        </div>
+      </div>
+      <form id="onboardingForm" class="modal-form">
+        <label class="field">
+          <span>Qual é o seu nome?</span>
+          <input type="text" id="onboardingNameInput" required placeholder="Digite seu nome..." />
+        </label>
+        <div class="modal-error is-hidden" id="onboardingError"></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn-lavender-solid">Continuar</button>
         </div>
       </form>
     </div>

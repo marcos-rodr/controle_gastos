@@ -1,5 +1,6 @@
 package br.com.financas.model;
 
+import br.com.financas.storage.ConfiguracaoUsuario;
 import br.com.financas.storage.RepositorioArquivo;
 import br.com.financas.ui.TransacaoDialog;
 import org.junit.Rule;
@@ -78,5 +79,17 @@ public class CarteiraTest {
     @Test(expected = IllegalArgumentException.class)
     public void naoDeveAceitarValorNegativo() {
         new Receita("Inválida", -100.0, LocalDate.now(), "Outros");
+    }
+
+    @Test
+    public void deveRegistrarECarregarNomeUsuarioUmaUnicaVez() throws IOException {
+        Path cfgPath = tmp.getRoot().toPath().resolve("usuario.properties");
+        ConfiguracaoUsuario cfg = new ConfiguracaoUsuario(cfgPath);
+        assertFalse(cfg.possuiNomeRegistrado());
+        assertNull(cfg.carregarNome());
+
+        cfg.salvarNome("  Maria Clara  ");
+        assertTrue(cfg.possuiNomeRegistrado());
+        assertEquals("Maria Clara", new ConfiguracaoUsuario(cfgPath).carregarNome());
     }
 }

@@ -169,7 +169,7 @@ func DefaultState(now time.Time) CarteiraState {
 
 	return CarteiraState{
 		Configuracoes: Configuracoes{
-			NomeUsuario:  "Marcos André",
+			NomeUsuario:  "",
 			LimiteMensal: 3500.00,
 			LimiteCard:   10000.00,
 			ModoCalculo:  "previsto",

@@ -30,7 +30,7 @@ const state = {
   dataFile: '',
   carteira: new Carteira(),
   config: {
-    nomeUsuario: 'Marcos André',
+    nomeUsuario: '',
     limiteMensal: 3500,
     limiteCard: 10000,
     modoCalculo: 'previsto',
@@ -53,11 +53,17 @@ const state = {
 const els = {
   mainContent: document.getElementById('mainContent'),
   pageTitle: document.getElementById('pageTitle'),
+  brandNameLabel: document.getElementById('brandNameLabel'),
   serverSyncBadge: document.getElementById('serverSyncBadge'),
   globalSearchInput: document.getElementById('globalSearchInput'),
   pendingCountBadge: document.getElementById('pendingCountBadge'),
   avatarInitials: document.getElementById('avatarInitials'),
   toastContainer: document.getElementById('toastContainer'),
+
+  onboardingModalBackdrop: document.getElementById('onboardingModalBackdrop'),
+  onboardingForm: document.getElementById('onboardingForm'),
+  onboardingNameInput: document.getElementById('onboardingNameInput'),
+  onboardingError: document.getElementById('onboardingError'),
 
   txModalBackdrop: document.getElementById('txModalBackdrop'),
   txModalTitle: document.getElementById('txModalTitle'),
@@ -90,6 +96,9 @@ async function init() {
   bindStaticEvents();
   await loadStateFromBackendOrLocal();
   render();
+  if (!String(state.config.nomeUsuario || '').trim()) {
+    openOnboardingModal();
+  }
 }
 
 function bindStaticEvents() {
@@ -146,6 +155,7 @@ function bindStaticEvents() {
     if (e.target === els.settingsModalBackdrop) closeSettingsModal();
   });
   els.settingsForm.addEventListener('submit', handleSettingsSubmit);
+  els.onboardingForm.addEventListener('submit', handleOnboardingSubmit);
 }
 
 async function loadStateFromBackendOrLocal() {
@@ -191,7 +201,7 @@ function criarDadosDemoOffline() {
   };
   return {
     configuracoes: {
-      nomeUsuario: 'Marcos André',
+      nomeUsuario: '',
       limiteMensal: 3500,
       limiteCard: 10000,
       modoCalculo: 'previsto',
@@ -245,13 +255,16 @@ function showToast(msg) {
 }
 
 function updateTopChrome() {
+  const nome = String(state.config.nomeUsuario || '').trim();
   const titles = {
-    dashboard: 'Dashboard',
+    dashboard: nome || 'Dashboard',
     analytics: 'Balanço & Relatórios',
     transactions: 'Transações',
     settings: 'Dados & Ajustes',
   };
-  els.pageTitle.textContent = titles[state.view] || 'Dashboard';
+  els.pageTitle.textContent = titles[state.view] || nome || 'Dashboard';
+  els.brandNameLabel.textContent = nome;
+  document.title = nome || 'Controle Financeiro';
 
   if (state.serverOnline) {
     els.serverSyncBadge.textContent = 'Sincronizado';
@@ -270,7 +283,7 @@ function updateTopChrome() {
     els.pendingCountBadge.classList.add('is-hidden');
   }
 
-  const parts = String(state.config.nomeUsuario || 'MA')
+  const parts = (nome || 'U')
     .trim()
     .split(/\s+/);
   const initials =
@@ -278,6 +291,26 @@ function updateTopChrome() {
       ? `${parts[0][0]}${parts[parts.length - 1][0]}`
       : parts[0].slice(0, 2);
   els.avatarInitials.textContent = initials.toUpperCase();
+}
+
+function openOnboardingModal() {
+  els.onboardingError.classList.add('is-hidden');
+  els.onboardingNameInput.value = '';
+  els.onboardingModalBackdrop.classList.remove('is-hidden');
+  setTimeout(() => els.onboardingNameInput.focus(), 40);
+}
+
+async function handleOnboardingSubmit(e) {
+  e.preventDefault();
+  const nome = els.onboardingNameInput.value.trim();
+  if (!nome) {
+    els.onboardingError.textContent = 'Informe seu nome para continuar.';
+    els.onboardingError.classList.remove('is-hidden');
+    return;
+  }
+  await saveSettings({ ...state.config, nomeUsuario: nome });
+  els.onboardingModalBackdrop.classList.add('is-hidden');
+  showToast(`Bem-vindo, ${nome}!`);
 }
 
 function render() {
@@ -1239,7 +1272,9 @@ function renderSettingsView() {
         render();
       }
     } else {
-      applyLoadedState(criarDadosDemoOffline());
+      const demo = criarDadosDemoOffline();
+      demo.configuracoes.nomeUsuario = state.config.nomeUsuario;
+      applyLoadedState(demo);
       saveMirrorToLocalStorage();
       showToast('Dados restaurados!');
       render();
@@ -1404,8 +1439,10 @@ function closeSettingsModal() {
 
 async function handleSettingsSubmit(e) {
   e.preventDefault();
+  const nome = els.cfgNome.value.trim();
+  if (!nome) return;
   await saveSettings({
-    nomeUsuario: els.cfgNome.value.trim() || 'Marcos André',
+    nomeUsuario: nome,
     limiteMensal: Number(els.cfgLimiteMensal.value) || 3500,
     limiteCard: Number(els.cfgLimiteCard.value) || 10000,
     modoCalculo: els.cfgModoCalculo.value,

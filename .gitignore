@@ -6,6 +6,7 @@ java-swing/dependency-reduced-pom.xml
 # Runtime data & logs
 financas_data.json
 carteira.csv
+usuario.properties
 *.log
 *.tmp
 

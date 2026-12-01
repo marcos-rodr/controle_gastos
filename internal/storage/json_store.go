@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -97,9 +98,7 @@ func (s *Store) loadOrInit() error {
 	if parsed.Configuracoes.LimiteCard <= 0 {
 		parsed.Configuracoes.LimiteCard = 10000
 	}
-	if parsed.Configuracoes.NomeUsuario == "" {
-		parsed.Configuracoes.NomeUsuario = "Marcos André"
-	}
+	parsed.Configuracoes.NomeUsuario = strings.TrimSpace(parsed.Configuracoes.NomeUsuario)
 	if parsed.Configuracoes.ModoCalculo == "" {
 		parsed.Configuracoes.ModoCalculo = "previsto"
 	}
@@ -232,8 +231,9 @@ func (s *Store) UpdateSettings(cfg finance.Configuracoes) (finance.Configuracoes
 	if cfg.LimiteCard <= 0 {
 		cfg.LimiteCard = 10000
 	}
+	cfg.NomeUsuario = strings.TrimSpace(cfg.NomeUsuario)
 	if cfg.NomeUsuario == "" {
-		cfg.NomeUsuario = "Marcos André"
+		return finance.Configuracoes{}, errors.New("nome do usuário é obrigatório")
 	}
 	if cfg.ModoCalculo != "efetivado" && cfg.ModoCalculo != "previsto" {
 		cfg.ModoCalculo = "previsto"
@@ -265,9 +265,7 @@ func (s *Store) ReplaceState(next finance.CarteiraState) (finance.CarteiraState,
 	if next.Configuracoes.LimiteCard <= 0 {
 		next.Configuracoes.LimiteCard = 10000
 	}
-	if next.Configuracoes.NomeUsuario == "" {
-		next.Configuracoes.NomeUsuario = "Marcos André"
-	}
+	next.Configuracoes.NomeUsuario = strings.TrimSpace(next.Configuracoes.NomeUsuario)
 	if next.Configuracoes.ModoCalculo != "efetivado" {
 		next.Configuracoes.ModoCalculo = "previsto"
 	}
@@ -286,7 +284,11 @@ func (s *Store) ResetDemo() (finance.CarteiraState, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	nomeAtual := s.state.Configuracoes.NomeUsuario
 	s.state = finance.DefaultState(time.Now())
+	if nomeAtual != "" {
+		s.state.Configuracoes.NomeUsuario = nomeAtual
+	}
 	if err := s.saveLocked(); err != nil {
 		return finance.CarteiraState{}, err
 	}

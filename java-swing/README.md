@@ -1,11 +1,11 @@
-# Marcos André — Controle Financeiro (Java Swing + FlatLaf)
+# Controle Financeiro (Java Swing + FlatLaf)
 
 Aplicação desktop em Java Swing + FlatLaf para controle de receitas, despesas e balanço mensal.
 
 ## Como executar
 
 ```bash
-java -jar java-swing/target/MarcosAndre-Financas.jar
+java -jar java-swing/target/ControleFinancas.jar
 ```
 
 ## Compilar e testar

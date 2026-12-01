@@ -1,4 +1,4 @@
-# Marcos André — Controle Financeiro
+# Controle Financeiro
 
 Aplicação de controle de finanças pessoais com duas interfaces disponíveis:
 
@@ -9,5 +9,5 @@ Aplicação de controle de finanças pessoais com duas interfaces disponíveis:
    - Para recompilar: `./build.sh`
 
 2. **Versão Desktop Java Swing + FlatLaf (`java-swing/`):**
-   - Executar: `java -jar java-swing/target/MarcosAndre-Financas.jar`
+   - Executar: `java -jar java-swing/target/ControleFinancas.jar`
    - Compilar e testar: `mvn -f java-swing/pom.xml test package`

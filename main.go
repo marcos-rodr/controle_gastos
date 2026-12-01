@@ -68,7 +68,7 @@ func main() {
 
 	localURL := fmt.Sprintf("http://127.0.0.1:%d", actualPort)
 	fmt.Println("====================================================")
-	fmt.Println("  Marcos André — Controle Financeiro")
+	fmt.Println("  Controle Financeiro")
 	fmt.Println("====================================================")
 	fmt.Printf("  Acesso local:   %s\n", localURL)
 	if *lan {
