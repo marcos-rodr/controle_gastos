@@ -8,32 +8,46 @@ import java.nio.file.Path;
 import java.util.Properties;
 
 /**
- * Armazena o nome do usuário registrado localmente na primeira execução.
+ * Armazena o nome do usuário e preferências locais na primeira execução.
  */
 public class ConfiguracaoUsuario {
 
     private static final String CHAVE_NOME = "nome";
+    private static final String CHAVE_TEMA_ESCURO = "temaEscuro";
     private final Path arquivo;
 
     public ConfiguracaoUsuario(Path arquivo) {
         this.arquivo = arquivo;
     }
 
-    public String carregarNome() {
-        if (!Files.exists(arquivo)) {
-            return null;
-        }
+    private Properties lerProperties() {
         Properties props = new Properties();
+        if (!Files.exists(arquivo)) {
+            return props;
+        }
         try (InputStream in = Files.newInputStream(arquivo)) {
             props.load(in);
-            String nome = props.getProperty(CHAVE_NOME);
-            if (nome == null || nome.trim().isEmpty()) {
-                return null;
-            }
-            return nome.trim();
-        } catch (IOException ex) {
+        } catch (IOException ignored) {
+        }
+        return props;
+    }
+
+    private void gravarProperties(Properties props) throws IOException {
+        Path parent = arquivo.toAbsolutePath().getParent();
+        if (parent != null && !Files.exists(parent)) {
+            Files.createDirectories(parent);
+        }
+        try (OutputStream out = Files.newOutputStream(arquivo)) {
+            props.store(out, "Configuracao de usuario");
+        }
+    }
+
+    public String carregarNome() {
+        String nome = lerProperties().getProperty(CHAVE_NOME);
+        if (nome == null || nome.trim().isEmpty()) {
             return null;
         }
+        return nome.trim();
     }
 
     public boolean possuiNomeRegistrado() {
@@ -44,14 +58,18 @@ public class ConfiguracaoUsuario {
         if (nome == null || nome.trim().isEmpty()) {
             throw new IllegalArgumentException("O nome do usuário não pode ser vazio.");
         }
-        Path parent = arquivo.toAbsolutePath().getParent();
-        if (parent != null && !Files.exists(parent)) {
-            Files.createDirectories(parent);
-        }
-        Properties props = new Properties();
+        Properties props = lerProperties();
         props.setProperty(CHAVE_NOME, nome.trim());
-        try (OutputStream out = Files.newOutputStream(arquivo)) {
-            props.store(out, "Configuracao de usuario");
-        }
+        gravarProperties(props);
+    }
+
+    public boolean isTemaEscuro() {
+        return Boolean.parseBoolean(lerProperties().getProperty(CHAVE_TEMA_ESCURO, "false"));
+    }
+
+    public void salvarTemaEscuro(boolean escuro) throws IOException {
+        Properties props = lerProperties();
+        props.setProperty(CHAVE_TEMA_ESCURO, Boolean.toString(escuro));
+        gravarProperties(props);
     }
 }

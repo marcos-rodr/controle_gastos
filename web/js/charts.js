@@ -79,6 +79,10 @@ export function renderActivitySpline(container, series, activeIndex, onSelectInd
   const pillX = Math.min(Math.max(active.x - pillW / 2, 6), width - pillW - 6);
   const pillY = Math.max(4, active.y - 40);
 
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const strokeLine = isDark ? '#E8EAF2' : '#181A20';
+  const dotFill = isDark ? '#F1F3F8' : '#111318';
+
   container.innerHTML = `
     <svg viewBox="0 0 ${width} ${height}" class="spline-svg" role="img" aria-label="Gráfico de Atividade Financeira">
       <defs>
@@ -87,7 +91,7 @@ export function renderActivitySpline(container, series, activeIndex, onSelectInd
         </filter>
       </defs>
 
-      <path d="${pathD}" fill="none" stroke="#181A20" stroke-width="1.85" stroke-linecap="round"/>
+      <path d="${pathD}" fill="none" stroke="${strokeLine}" stroke-width="1.85" stroke-linecap="round"/>
 
       ${pts
         .map(
@@ -96,7 +100,7 @@ export function renderActivitySpline(container, series, activeIndex, onSelectInd
           <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="15" fill="transparent"/>
           <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${
             p.idx === idx ? '4.5' : '2.8'
-          }" fill="${p.idx === idx ? '#111318' : 'transparent'}" class="spline-dot"/>
+          }" fill="${p.idx === idx ? dotFill : 'transparent'}" class="spline-dot"/>
           <text x="${p.x.toFixed(1)}" y="${height - 6}" text-anchor="middle" class="spline-axis-label ${
             p.idx === idx ? 'is-active' : ''
           }">${escapeXml(p.label)}</text>
@@ -150,6 +154,13 @@ export function renderBudgetGauge(container, spent, limit) {
   const needleDeg = -80 + ratio * 160;
   const overBudget = spent > safeLimit;
 
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const trackColor = isDark ? '#2A2F3D' : '#EEF0F7';
+  const dividerColor = isDark ? '#12141A' : '#FFFFFF';
+  const outerRingColor = isDark ? '#323759' : '#E8EAFF';
+  const innerDialColor = isDark ? '#1D202A' : '#FFFFFF';
+  const needleColor = isDark ? '#F1F3F8' : '#111318';
+
   container.innerHTML = `
     <svg viewBox="0 0 220 132" class="gauge-svg" role="img" aria-label="Medidor de Orçamento Mensal">
       <defs>
@@ -159,7 +170,7 @@ export function renderBudgetGauge(container, spent, limit) {
       </defs>
 
       <!-- Trilha sutil de fundo -->
-      <path d="${arcPath(startAngle, endAngle)}" fill="none" stroke="#EEF0F7" stroke-width="22" stroke-linecap="butt"/>
+      <path d="${arcPath(startAngle, endAngle)}" fill="none" stroke="${trackColor}" stroke-width="22" stroke-linecap="butt"/>
 
       <!-- Arco esquerdo Mint -->
       <path d="${arcPath(startAngle, midAngle + 0.025)}" fill="none" stroke="${
@@ -176,18 +187,18 @@ export function renderBudgetGauge(container, spent, limit) {
             y1="${(cy - (r - 12) * Math.sin(midAngle)).toFixed(2)}"
             x2="${(cx + (r + 12) * Math.cos(midAngle)).toFixed(2)}"
             y2="${(cy - (r + 12) * Math.sin(midAngle)).toFixed(2)}"
-            stroke="#FFFFFF" stroke-width="2.5"/>
+            stroke="${dividerColor}" stroke-width="2.5"/>
 
       <!-- Mostrador central elevado -->
       <g filter="url(#dialShadow)">
-        <circle cx="${cx}" cy="${cy - 4}" r="32" fill="#E8EAFF"/>
-        <circle cx="${cx}" cy="${cy - 4}" r="24" fill="#FFFFFF"/>
+        <circle cx="${cx}" cy="${cy - 4}" r="32" fill="${outerRingColor}"/>
+        <circle cx="${cx}" cy="${cy - 4}" r="24" fill="${innerDialColor}"/>
       </g>
 
       <!-- Ponteiro giratório -->
       <g transform="translate(${cx}, ${cy - 4}) rotate(${needleDeg.toFixed(1)})">
-        <path d="M -4.5 2 L 0 -13 L 4.5 2 A 4.5 4.5 0 1 1 -4.5 2 Z" fill="#111318"/>
-        <circle cx="0" cy="0" r="2.2" fill="#FFFFFF"/>
+        <path d="M -4.5 2 L 0 -13 L 4.5 2 A 4.5 4.5 0 1 1 -4.5 2 Z" fill="${needleColor}"/>
+        <circle cx="0" cy="0" r="2.2" fill="${innerDialColor}"/>
       </g>
     </svg>
   `;

@@ -102,6 +102,9 @@ func (s *Store) loadOrInit() error {
 	if parsed.Configuracoes.ModoCalculo == "" {
 		parsed.Configuracoes.ModoCalculo = "previsto"
 	}
+	if parsed.Configuracoes.Tema != "escuro" {
+		parsed.Configuracoes.Tema = "claro"
+	}
 	s.state = parsed
 	return nil
 }
@@ -238,6 +241,9 @@ func (s *Store) UpdateSettings(cfg finance.Configuracoes) (finance.Configuracoes
 	if cfg.ModoCalculo != "efetivado" && cfg.ModoCalculo != "previsto" {
 		cfg.ModoCalculo = "previsto"
 	}
+	if cfg.Tema != "escuro" {
+		cfg.Tema = "claro"
+	}
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -268,6 +274,9 @@ func (s *Store) ReplaceState(next finance.CarteiraState) (finance.CarteiraState,
 	next.Configuracoes.NomeUsuario = strings.TrimSpace(next.Configuracoes.NomeUsuario)
 	if next.Configuracoes.ModoCalculo != "efetivado" {
 		next.Configuracoes.ModoCalculo = "previsto"
+	}
+	if next.Configuracoes.Tema != "escuro" {
+		next.Configuracoes.Tema = "claro"
 	}
 
 	s.mu.Lock()

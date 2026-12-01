@@ -34,6 +34,7 @@ const state = {
     limiteMensal: 3500,
     limiteCard: 10000,
     modoCalculo: 'previsto',
+    tema: 'claro',
   },
   searchQuery: '',
   activityPeriod: 'week',
@@ -88,6 +89,9 @@ const els = {
   cfgLimiteMensal: document.getElementById('cfgLimiteMensal'),
   cfgLimiteCard: document.getElementById('cfgLimiteCard'),
   cfgModoCalculo: document.getElementById('cfgModoCalculo'),
+  cfgTema: document.getElementById('cfgTema'),
+  iconThemeMoon: document.getElementById('iconThemeMoon'),
+  iconThemeSun: document.getElementById('iconThemeSun'),
 };
 
 let modalTipo = 'despesa';
@@ -128,6 +132,12 @@ function bindStaticEvents() {
 
   document.getElementById('btnProfileSettings').addEventListener('click', () => {
     openSettingsModal();
+  });
+
+  document.getElementById('btnToggleTheme').addEventListener('click', async () => {
+    const nextTema = state.config.tema === 'escuro' ? 'claro' : 'escuro';
+    await saveSettings({ ...state.config, tema: nextTema });
+    showToast(nextTema === 'escuro' ? 'Tema escuro ativado.' : 'Tema claro ativado.');
   });
 
   els.globalSearchInput.addEventListener('input', (e) => {
@@ -205,6 +215,7 @@ function criarDadosDemoOffline() {
       limiteMensal: 3500,
       limiteCard: 10000,
       modoCalculo: 'previsto',
+      tema: 'claro',
     },
     transacoes: [
       { id: 'tx-1', tipo: 'receita', descricao: 'Salário mensal', valor: 5200, data: `${y}-${m}-01`, categoria: 'Salário' },
@@ -254,9 +265,19 @@ function showToast(msg) {
   setTimeout(() => node.remove(), 3200);
 }
 
+function applyTheme() {
+  const isDark = state.config.tema === 'escuro';
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  if (els.iconThemeMoon && els.iconThemeSun) {
+    els.iconThemeMoon.classList.toggle('is-hidden', isDark);
+    els.iconThemeSun.classList.toggle('is-hidden', !isDark);
+  }
+}
+
 function updateTopChrome() {
+  applyTheme();
   const nome = String(state.config.nomeUsuario || '').trim();
-  const saudacao = nome ? `Olá, Bem-vindo, ${nome}` : 'Dashboard';
+  const saudacao = nome ? `Olá, ${nome}` : 'Dashboard';
   const titles = {
     dashboard: saudacao,
     analytics: 'Balanço & Relatórios',
@@ -265,7 +286,7 @@ function updateTopChrome() {
   };
   els.pageTitle.textContent = titles[state.view] || saudacao;
   els.brandNameLabel.textContent = nome;
-  document.title = nome ? `Olá, Bem-vindo, ${nome}` : 'Controle Financeiro';
+  document.title = nome ? `Olá, ${nome}` : 'Controle Financeiro';
 
   if (state.serverOnline) {
     els.serverSyncBadge.textContent = 'Sincronizado';
@@ -1431,6 +1452,7 @@ function openSettingsModal() {
   els.cfgLimiteMensal.value = state.config.limiteMensal;
   els.cfgLimiteCard.value = state.config.limiteCard;
   els.cfgModoCalculo.value = state.config.modoCalculo;
+  els.cfgTema.value = state.config.tema === 'escuro' ? 'escuro' : 'claro';
   els.settingsModalBackdrop.classList.remove('is-hidden');
 }
 
@@ -1447,6 +1469,7 @@ async function handleSettingsSubmit(e) {
     limiteMensal: Number(els.cfgLimiteMensal.value) || 3500,
     limiteCard: Number(els.cfgLimiteCard.value) || 10000,
     modoCalculo: els.cfgModoCalculo.value,
+    tema: els.cfgTema.value === 'escuro' ? 'escuro' : 'claro',
   });
   closeSettingsModal();
   showToast('Preferências atualizadas!');

@@ -3,6 +3,7 @@ package br.com.financas;
 import br.com.financas.storage.ConfiguracaoUsuario;
 import br.com.financas.ui.MainFrame;
 import com.formdev.flatlaf.FlatClientProperties;
+import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 
 import javax.swing.*;
@@ -17,13 +18,18 @@ import java.nio.file.Path;
 public class App {
 
     public static void main(String[] args) {
-        FlatLightLaf.setup();
+        ConfiguracaoUsuario config = new ConfiguracaoUsuario(Path.of("usuario.properties"));
+        boolean temaEscuro = config.isTemaEscuro();
+        if (temaEscuro) {
+            FlatDarkLaf.setup();
+        } else {
+            FlatLightLaf.setup();
+        }
         UIManager.put("Button.arc", 10);
         UIManager.put("Component.arc", 10);
         UIManager.put("TextComponent.arc", 10);
 
         SwingUtilities.invokeLater(() -> {
-            ConfiguracaoUsuario config = new ConfiguracaoUsuario(Path.of("usuario.properties"));
             String nomeUsuario = config.carregarNome();
             if (nomeUsuario == null) {
                 nomeUsuario = solicitarNomeUsuario(config);
@@ -32,7 +38,7 @@ public class App {
                 }
             }
 
-            MainFrame frame = new MainFrame(nomeUsuario);
+            MainFrame frame = new MainFrame(nomeUsuario, config);
             frame.setVisible(true);
         });
     }
@@ -43,12 +49,10 @@ public class App {
         dialog.setResizable(false);
 
         JPanel root = new JPanel(new BorderLayout(12, 12));
-        root.setBackground(Color.WHITE);
         root.setBorder(new EmptyBorder(22, 24, 20, 24));
 
         JLabel lblTitulo = new JLabel("Qual é o seu nome?");
         lblTitulo.setFont(lblTitulo.getFont().deriveFont(Font.BOLD, 17f));
-        lblTitulo.setForeground(new Color(0x11, 0x13, 0x18));
 
         JTextField txtNome = new JTextField(22);
         txtNome.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, "Digite seu nome...");

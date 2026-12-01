@@ -80,6 +80,7 @@ type Configuracoes struct {
 	LimiteMensal float64 `json:"limiteMensal"`
 	LimiteCard   float64 `json:"limiteCard"`
 	ModoCalculo  string  `json:"modoCalculo"` // "previsto" ou "efetivado"
+	Tema         string  `json:"tema"`        // "claro" ou "escuro"
 }
 
 // CarteiraState representa o estado persistido no arquivo JSON local.
@@ -173,6 +174,7 @@ func DefaultState(now time.Time) CarteiraState {
 			LimiteMensal: 3500.00,
 			LimiteCard:   10000.00,
 			ModoCalculo:  "previsto",
+			Tema:         "claro",
 		},
 		Transacoes: []RegistroTransacao{
 			{

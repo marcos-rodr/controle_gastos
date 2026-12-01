@@ -50,7 +50,6 @@ public class TransacaoDialog extends JDialog {
     private void montarLayout(boolean modoEdicao) {
         JPanel root = new JPanel(new BorderLayout(12, 12));
         root.setBorder(new EmptyBorder(18, 20, 18, 20));
-        root.setBackground(Color.WHITE);
 
         ButtonGroup grupo = new ButtonGroup();
         grupo.add(rbReceita);
@@ -126,7 +125,6 @@ public class TransacaoDialog extends JDialog {
         gbc.gridy = row;
         gbc.weightx = 0.0;
         JLabel lbl = new JLabel(label);
-        lbl.setForeground(new Color(0x55, 0x5B, 0x6E));
         form.add(lbl, gbc);
 
         gbc.gridx = 1;

@@ -29,6 +29,94 @@
   --radius-sm: 12px;
 }
 
+[data-theme='dark'] {
+  --bg-canvas: #12141a;
+  --bg-panel: #171a22;
+  --bg-card: #1d202a;
+  --border-hairline: #282c38;
+  --border-soft: #232733;
+  --ink-primary: #f1f3f8;
+  --ink-secondary: #98a0b3;
+  --ink-tertiary: #6b7285;
+  --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+[data-theme='dark'] .ticket-card,
+[data-theme='dark'] .activity-item,
+[data-theme='dark'] .surface-card,
+[data-theme='dark'] .modal-card,
+[data-theme='dark'] .carousel-arrow,
+[data-theme='dark'] .btn-wallet-secondary,
+[data-theme='dark'] .btn-ghost,
+[data-theme='dark'] .mini-btn,
+[data-theme='dark'] .filter-select,
+[data-theme='dark'] .filter-input,
+[data-theme='dark'] .field input,
+[data-theme='dark'] .field select {
+  background: var(--bg-card);
+  color: var(--ink-primary);
+  border-color: var(--border-hairline);
+}
+
+[data-theme='dark'] .ticket-stub {
+  border-left-color: #303544;
+}
+
+[data-theme='dark'] .icon-btn:hover,
+[data-theme='dark'] .period-select:hover,
+[data-theme='dark'] .show-more-btn:hover,
+[data-theme='dark'] .mini-btn:hover {
+  background: #252936;
+}
+
+[data-theme='dark'] .segmented-control,
+[data-theme='dark'] .mode-pill-toggle,
+[data-theme='dark'] .modal-close {
+  background: #232733;
+  color: var(--ink-primary);
+}
+
+[data-theme='dark'] .seg-btn.is-active {
+  background: #2e3342;
+  color: var(--ink-primary);
+}
+
+[data-theme='dark'] .planet-card {
+  background: linear-gradient(158deg, #2b2f4d 0%, #23283d 48%, #1d3c36 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme='dark'] .planet-card .card-amount,
+[data-theme='dark'] .planet-card .card-brand-label {
+  color: #f4f6fb;
+}
+
+[data-theme='dark'] .planet-card svg circle[stroke='#111318'],
+[data-theme='dark'] .planet-card svg path[stroke='#111318'] {
+  stroke: #e8eaf2;
+}
+
+[data-theme='dark'] .ticket-action-pill.is-neutral {
+  background: #262a37;
+  color: var(--ink-primary);
+}
+
+[data-theme='dark'] .promo-banner {
+  background: #0a0b0e;
+  border: 1px solid #262a37;
+}
+
+[data-theme='dark'] .progress-track,
+[data-theme='dark'] .cat-track {
+  background: #262a37;
+}
+
+[data-theme='dark'] code {
+  background: #232733;
+  color: #cfd5e6;
+}
+
 *,
 *::before,
 *::after {

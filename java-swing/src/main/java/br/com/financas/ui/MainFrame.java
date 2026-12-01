@@ -3,8 +3,12 @@ package br.com.financas.ui;
 import br.com.financas.model.Carteira;
 import br.com.financas.model.Despesa;
 import br.com.financas.model.Transacao;
+import br.com.financas.storage.ConfiguracaoUsuario;
 import br.com.financas.storage.RepositorioArquivo;
 import com.formdev.flatlaf.FlatClientProperties;
+import com.formdev.flatlaf.FlatDarkLaf;
+import com.formdev.flatlaf.FlatLaf;
+import com.formdev.flatlaf.FlatLightLaf;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -38,6 +42,17 @@ public class MainFrame extends JFrame {
     private final RepositorioArquivo repositorio = new RepositorioArquivo(Path.of("carteira.csv"));
     private final TransacaoTableModel tableModel = new TransacaoTableModel();
     private final String nomeUsuario;
+    private final ConfiguracaoUsuario configUsuario;
+    private boolean temaEscuro;
+
+    private JPanel rootPanel;
+    private JPanel cardSaldo;
+    private JPanel cardReceitas;
+    private JPanel cardDespesas;
+    private JPanel filtrosBar;
+    private JScrollPane scrollTabela;
+    private JLabel lblTitulo;
+    private JToggleButton btnTema;
 
     private final JLabel lblSaldoTotal = new JLabel("R$ 0,00");
     private final JLabel lblBalancoMes = new JLabel("Balanço do mês: R$ 0,00");
@@ -55,14 +70,22 @@ public class MainFrame extends JFrame {
     private final JTable tabela = new JTable(tableModel);
 
     public MainFrame(String nomeUsuario) {
-        super(nomeUsuario);
+        this(nomeUsuario, new ConfiguracaoUsuario(Path.of("usuario.properties")));
+    }
+
+    public MainFrame(String nomeUsuario, ConfiguracaoUsuario configUsuario) {
+        super("Olá, " + nomeUsuario);
         this.nomeUsuario = nomeUsuario;
+        this.configUsuario = configUsuario;
+        this.temaEscuro = configUsuario.isTemaEscuro();
+
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(960, 640));
         setSize(1020, 680);
 
         inicializarDados();
         montarInterface();
+        aplicarCoresTema();
         atualizarTela();
         setLocationRelativeTo(null);
     }
@@ -88,23 +111,25 @@ public class MainFrame extends JFrame {
     }
 
     private void montarInterface() {
-        JPanel root = new JPanel(new BorderLayout(16, 16));
-        root.setBackground(Color.WHITE);
-        root.setBorder(new EmptyBorder(20, 24, 18, 24));
+        rootPanel = new JPanel(new BorderLayout(16, 16));
+        rootPanel.setBorder(new EmptyBorder(20, 24, 18, 24));
 
         // 1. Cabeçalho superior
         JPanel header = new JPanel(new BorderLayout(12, 8));
         header.setOpaque(false);
 
-        JLabel lblTitulo = new JLabel("Olá, Bem-vindo, " + nomeUsuario);
+        lblTitulo = new JLabel("Olá, " + nomeUsuario);
         lblTitulo.setFont(lblTitulo.getFont().deriveFont(Font.BOLD, 24f));
-        lblTitulo.setForeground(new Color(0x11, 0x13, 0x18));
 
         JPanel acoesTopo = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
         acoesTopo.setOpaque(false);
 
         chkApenasPagas.setOpaque(false);
         chkApenasPagas.addActionListener(e -> atualizarTela());
+
+        btnTema = new JToggleButton(temaEscuro ? "Tema claro" : "Tema escuro", temaEscuro);
+        btnTema.putClientProperty(FlatClientProperties.STYLE, "arc: 12; margin: 7,12,7,12");
+        btnTema.addActionListener(e -> alternarTema());
 
         JButton btnNova = new JButton("+ Nova Transação");
         btnNova.setBackground(new Color(0xDF, 0xE1, 0xFE));
@@ -114,6 +139,7 @@ public class MainFrame extends JFrame {
         btnNova.addActionListener(e -> abrirNovaTransacao());
 
         acoesTopo.add(chkApenasPagas);
+        acoesTopo.add(btnTema);
         acoesTopo.add(btnNova);
 
         header.add(lblTitulo, BorderLayout.WEST);
@@ -122,13 +148,15 @@ public class MainFrame extends JFrame {
         // 2. Cards de resumo
         JPanel cardsGrid = new JPanel(new GridLayout(1, 3, 14, 0));
         cardsGrid.setOpaque(false);
-        cardsGrid.add(criarCardResumo("Saldo Consolidado", lblSaldoTotal, lblBalancoMes, new Color(0xF7, 0xF8, 0xFC)));
-        cardsGrid.add(criarCardResumo("Receitas do Mês", lblReceitasMes, new JLabel(""), new Color(0xEC, 0xFD, 0xF6)));
-        cardsGrid.add(criarCardResumo("Despesas do Mês", lblDespesasMes, lblPendentes, new Color(0xF3, 0xF4, 0xFE)));
+        cardSaldo = criarCardResumo("Saldo Consolidado", lblSaldoTotal, lblBalancoMes);
+        cardReceitas = criarCardResumo("Receitas do Mês", lblReceitasMes, new JLabel(""));
+        cardDespesas = criarCardResumo("Despesas do Mês", lblDespesasMes, lblPendentes);
+        cardsGrid.add(cardSaldo);
+        cardsGrid.add(cardReceitas);
+        cardsGrid.add(cardDespesas);
 
         // 3. Barra de filtros
-        JPanel filtrosBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
-        filtrosBar.setBackground(new Color(0xF7, 0xF8, 0xFC));
+        filtrosBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
         filtrosBar.putClientProperty(FlatClientProperties.STYLE, "arc: 14");
         filtrosBar.setBorder(new EmptyBorder(6, 12, 6, 12));
 
@@ -182,8 +210,7 @@ public class MainFrame extends JFrame {
 
         // 4. Tabela de Transações
         configurarTabela();
-        JScrollPane scroll = new JScrollPane(tabela);
-        scroll.setBorder(BorderFactory.createLineBorder(new Color(0xEA, 0xEC, 0xEF)));
+        scrollTabela = new JScrollPane(tabela);
 
         // 5. Rodapé com ações
         JPanel footer = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
@@ -209,29 +236,24 @@ public class MainFrame extends JFrame {
         footer.add(btnExcluir);
         footer.add(btnQuitar);
 
-        root.add(topoCompleto, BorderLayout.NORTH);
-        root.add(scroll, BorderLayout.CENTER);
-        root.add(footer, BorderLayout.SOUTH);
+        rootPanel.add(topoCompleto, BorderLayout.NORTH);
+        rootPanel.add(scrollTabela, BorderLayout.CENTER);
+        rootPanel.add(footer, BorderLayout.SOUTH);
 
-        setContentPane(root);
+        setContentPane(rootPanel);
     }
 
-    private JPanel criarCardResumo(String titulo, JLabel lblValor, JLabel lblDetalhe, Color fundo) {
+    private JPanel criarCardResumo(String titulo, JLabel lblValor, JLabel lblDetalhe) {
         JPanel card = new JPanel();
         card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBackground(fundo);
         card.setBorder(new EmptyBorder(14, 18, 14, 18));
         card.putClientProperty(FlatClientProperties.STYLE, "arc: 16");
 
         JLabel lblKicker = new JLabel(titulo);
-        lblKicker.setForeground(new Color(0x55, 0x5B, 0x6E));
         lblKicker.setFont(lblKicker.getFont().deriveFont(Font.BOLD, 12.5f));
 
         lblValor.setFont(lblValor.getFont().deriveFont(Font.BOLD, 22f));
-        lblValor.setForeground(new Color(0x11, 0x13, 0x18));
-
         lblDetalhe.setFont(lblDetalhe.getFont().deriveFont(11.5f));
-        lblDetalhe.setForeground(new Color(0x70, 0x76, 0x89));
 
         card.add(lblKicker);
         card.add(Box.createVerticalStrut(6));
@@ -241,11 +263,55 @@ public class MainFrame extends JFrame {
         return card;
     }
 
+    private void alternarTema() {
+        temaEscuro = btnTema.isSelected();
+        if (temaEscuro) {
+            FlatDarkLaf.setup();
+            btnTema.setText("Tema claro");
+        } else {
+            FlatLightLaf.setup();
+            btnTema.setText("Tema escuro");
+        }
+        FlatLaf.updateUI();
+        aplicarCoresTema();
+        atualizarTela();
+        try {
+            configUsuario.salvarTemaEscuro(temaEscuro);
+        } catch (IOException ignored) {
+        }
+    }
+
+    private void aplicarCoresTema() {
+        if (temaEscuro) {
+            rootPanel.setBackground(new Color(0x18, 0x1A, 0x20));
+            lblTitulo.setForeground(new Color(0xF3, 0xF4, 0xF8));
+            cardSaldo.setBackground(new Color(0x23, 0x26, 0x30));
+            cardReceitas.setBackground(new Color(0x1D, 0x2E, 0x29));
+            cardDespesas.setBackground(new Color(0x25, 0x26, 0x38));
+            filtrosBar.setBackground(new Color(0x23, 0x26, 0x30));
+            tabela.setGridColor(new Color(0x2F, 0x33, 0x40));
+            scrollTabela.setBorder(BorderFactory.createLineBorder(new Color(0x2F, 0x33, 0x40)));
+            lblBalancoMes.setForeground(new Color(0x9C, 0xA3, 0xB5));
+            lblPendentes.setForeground(new Color(0x9C, 0xA3, 0xB5));
+        } else {
+            rootPanel.setBackground(Color.WHITE);
+            lblTitulo.setForeground(new Color(0x11, 0x13, 0x18));
+            cardSaldo.setBackground(new Color(0xF7, 0xF8, 0xFC));
+            cardReceitas.setBackground(new Color(0xEC, 0xFD, 0xF6));
+            cardDespesas.setBackground(new Color(0xF3, 0xF4, 0xFE));
+            filtrosBar.setBackground(new Color(0xF7, 0xF8, 0xFC));
+            tabela.setGridColor(new Color(0xF1, 0xF3, 0xF7));
+            scrollTabela.setBorder(BorderFactory.createLineBorder(new Color(0xEA, 0xEC, 0xEF)));
+            lblBalancoMes.setForeground(new Color(0x70, 0x76, 0x89));
+            lblPendentes.setForeground(new Color(0x70, 0x76, 0x89));
+        }
+        SwingUtilities.updateComponentTreeUI(this);
+    }
+
     private void configurarTabela() {
         tabela.setRowHeight(34);
         tabela.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabela.setShowHorizontalLines(true);
-        tabela.setGridColor(new Color(0xF1, 0xF3, 0xF7));
         tabela.getTableHeader().setReorderingAllowed(false);
 
         tabela.addMouseListener(new MouseAdapter() {
@@ -266,9 +332,9 @@ public class MainFrame extends JFrame {
                 if (!isSelected) {
                     String txt = String.valueOf(value);
                     if ("Pago".equals(txt)) {
-                        c.setForeground(new Color(0x13, 0x79, 0x56));
+                        c.setForeground(temaEscuro ? new Color(0x34, 0xE0, 0xA1) : new Color(0x13, 0x79, 0x56));
                     } else if ("Pendente".equals(txt)) {
-                        c.setForeground(new Color(0xD9, 0x77, 0x06));
+                        c.setForeground(new Color(0xF5, 0x9E, 0x0B));
                     } else {
                         c.setForeground(new Color(0x8D, 0x92, 0xA3));
                     }
@@ -286,7 +352,11 @@ public class MainFrame extends JFrame {
                 c.setFont(c.getFont().deriveFont(Font.BOLD));
                 if (!isSelected) {
                     String txt = String.valueOf(value);
-                    c.setForeground(txt.startsWith("+") ? new Color(0x13, 0x79, 0x56) : new Color(0x11, 0x13, 0x18));
+                    if (txt.startsWith("+")) {
+                        c.setForeground(temaEscuro ? new Color(0x34, 0xE0, 0xA1) : new Color(0x13, 0x79, 0x56));
+                    } else {
+                        c.setForeground(temaEscuro ? new Color(0xE8, 0xEA, 0xF2) : new Color(0x11, 0x13, 0x18));
+                    }
                 }
                 return c;
             }
@@ -305,11 +375,15 @@ public class MainFrame extends JFrame {
         int qtdPendentes = carteira.filtrarDespesasPendentes().size();
 
         lblSaldoTotal.setText(FMT_MOEDA.format(saldoTotal));
-        lblSaldoTotal.setForeground(saldoTotal < 0 ? new Color(0xDC, 0x26, 0x26) : new Color(0x11, 0x13, 0x18));
+        Color normalInk = temaEscuro ? new Color(0xF3, 0xF4, 0xF8) : new Color(0x11, 0x13, 0x18);
+        Color mintInk = temaEscuro ? new Color(0x34, 0xE0, 0xA1) : new Color(0x13, 0x79, 0x56);
+
+        lblSaldoTotal.setForeground(saldoTotal < 0 ? new Color(0xEF, 0x44, 0x44) : normalInk);
         lblBalancoMes.setText("Balanço do mês: " + FMT_MOEDA.format(balancoMes));
         lblReceitasMes.setText(FMT_MOEDA.format(receitasMes));
-        lblReceitasMes.setForeground(new Color(0x13, 0x79, 0x56));
+        lblReceitasMes.setForeground(mintInk);
         lblDespesasMes.setText(FMT_MOEDA.format(despesasMes));
+        lblDespesasMes.setForeground(normalInk);
         lblPendentes.setText(qtdPendentes + " despesa(s) pendente(s)");
 
         atualizarComboCategorias();

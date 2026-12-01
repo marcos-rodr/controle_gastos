@@ -91,5 +91,9 @@ public class CarteiraTest {
         cfg.salvarNome("  Maria Clara  ");
         assertTrue(cfg.possuiNomeRegistrado());
         assertEquals("Maria Clara", new ConfiguracaoUsuario(cfgPath).carregarNome());
+
+        assertFalse(cfg.isTemaEscuro());
+        cfg.salvarTemaEscuro(true);
+        assertTrue(new ConfiguracaoUsuario(cfgPath).isTemaEscuro());
     }
 }
